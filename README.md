@@ -1,23 +1,24 @@
-# fulmen se videns · mapa de mis escritos
+# fulmen se videns · a map of my writing
 
-Hice este proyecto para analizar mis propios textos (su contenido, su forma y el momento en que los
-escribí) y compararlos con filósofos, dramaturgos y escritores oscuros: qué temas aparecen en lo que
-escribo, a quién me parezco y cómo cambia eso con el tiempo.
+I built this project to analyze my own texts (their content, their form and when I wrote them) and
+compare them with philosophers, playwrights and dark writers: which themes show up in what I write,
+whom I resemble, and how that changes over time. My texts are in Spanish, so the analysis runs in
+Spanish: authors who wrote in other languages are translated first (step 3).
 
-> **Sobre cómo lo hice.** Lo construí en colaboración con Claude (Anthropic), un asistente de IA. Las
-> preguntas, los autores, las decisiones de método y la revisión de los resultados son míos; Claude
-> escribió buena parte del código conmigo, y lo he ido revisando y estudiando para entenderlo a fondo.
+> **How I made it.** I built it in collaboration with Claude (Anthropic), an AI assistant. The
+> questions, the authors, the method decisions and the review of the results are mine; Claude wrote a
+> good part of the code with me, and I have been reviewing and studying it to understand it in depth.
 
-## Otro proyecto mío: redes frente al cerebro
+## Another project of mine: networks vs. the brain
 
-El experimento de NeuroAI que antes vivía en este repositorio (`redes_objetivos/`) ahora tiene su propio
-repo: [xlupusxx/redes-objetivos](https://github.com/xlupusxx/redes-objetivos). Ahí entreno 42 redes de visión
-(CNN, ResNet y ViT) con seis objetivos distintos y las comparo entre sí con CKA y con neuronas de la
-corteza visual de ratón y de mono. Su historial completo está en ese repo.
+The NeuroAI experiment that used to live in this repository (`redes_objetivos/`) now has its own
+repo: [xlupusxx/redes-objetivos](https://github.com/xlupusxx/redes-objetivos). There I train 42 vision
+networks (CNN, ResNet and ViT) with six different objectives and compare them with each other using CKA,
+and with neurons from mouse and macaque visual cortex. Its full history is in that repo.
 
-## Instalación (una vez)
+## Installation (once)
 
-Requiere un Mac con Apple Silicon (el LLM corre con MLX y los embeddings en la GPU `mps`).
+Requires a Mac with Apple Silicon (the LLM runs with MLX and the embeddings on the `mps` GPU).
 
 ```bash
 uv venv --python 3.12 .venv
@@ -25,70 +26,71 @@ source .venv/bin/activate
 uv pip install -r requirements.txt
 ```
 
-Mis escritos no están en el repositorio: el paso 1 los lee de mi documento (`DOCUMENTO` en
-`src/config.py`). Los encabezados de carta que se quitan van en `destinatarios.txt`, uno por línea,
-también fuera del repositorio. Si a una persona la encabezo de varias formas, junta las variantes con
-`encabezado = nombre` (p. ej. `s. = sandra`).
+My writings are not in the repository: step 1 reads them from my document (`DOCUMENTO` in
+`src/config.py`). The letter greetings to strip go in `destinatarios.txt`, one per line, also outside
+the repository. If I address one person in several ways, the variants are grouped with
+`greeting = name` (e.g. `s. = sandra`).
 
-## Cómo correrlo
+## How to run it
 
 ```bash
 for p in p1_cargar p2_explorar p3_espanol p4_temas p5_parecido p6_graficas p7_tiempo; do python src/$p.py || break; done
 ```
 
-Desde la carpeta del repositorio, con el entorno activo (`source .venv/bin/activate`), en orden. Si `python`
-no es el del entorno, usa `.venv/bin/python`; si Gutenberg falla con `CERTIFICATE_VERIFY_FAILED`, exporta antes
-`SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem`.
+Run from the repository folder, with the environment active (`source .venv/bin/activate`), in order. If
+`python` is not the environment's, use `.venv/bin/python`; if Gutenberg fails with
+`CERTIFICATE_VERIFY_FAILED`, first export `SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem`.
 
-| Paso | Script | Qué hace | Tarda |
+| Step | Script | What it does | Time |
 |---|---|---|---|
-| 1 | `src/p1_cargar.py` | Lee mi RTF (lo convierte a texto si cambió) → tabla de textos | segundos |
-| 2 | `src/p2_explorar.py` | Cuándo escribo y qué tan largos son mis textos | segundos |
-| 3 | `src/p3_espanol.py` | Descarga y fragmenta a los autores; traduce con el LLM lo que no está en español | 1ª vez: ~20 min; luego segundos |
-| 4 | `src/p4_temas.py` | Limpia, calcula los vectores de contenido y forma, y entrena la red no supervisada que descubre mis temas | 1ª vez: ~2 min |
-| 5 | `src/p5_parecido.py` | Forma + contenido → parecido entre autores, en general y tema por tema, con intervalo de confianza | ~30 s |
-| 6 | `src/p6_graficas.py` | Gráficas: temas por autor, parecido (general y por tema) y el mapa de la red | segundos |
-| 7 | `src/p7_tiempo.py` | Mis temas y mis autores más cercanos periodo por periodo, con intervalos | ~15 s |
+| 1 | `src/p1_cargar.py` | Reads my RTF (converts it to text if it changed) → table of texts | seconds |
+| 2 | `src/p2_explorar.py` | When I write and how long my texts are | seconds |
+| 3 | `src/p3_espanol.py` | Downloads and splits the authors into fragments; translates with the LLM whatever isn't in Spanish | 1st time: ~20 min; then seconds |
+| 4 | `src/p4_temas.py` | Cleans, computes the content and form vectors, and trains the unsupervised network that discovers my themes | 1st time: ~2 min |
+| 5 | `src/p5_parecido.py` | Form + content → similarity between authors, overall and theme by theme, with confidence intervals | ~30 s |
+| 6 | `src/p6_graficas.py` | Plots: themes per author, similarity (overall and per theme) and the network's map | seconds |
+| 7 | `src/p7_tiempo.py` | My themes and my closest authors period by period, with intervals | ~15 s |
 
-Todo lo caro (descargas, traducciones, embeddings) se guarda en `data/cache/` y no se repite.
-Si cambias el catálogo o la forma de fragmentar, el paso 3 traduce de nuevo lo que no tenga en caché
-(unos 10 s por fragmento).
+Everything expensive (downloads, translations, embeddings) is stored in `data/cache/` and never repeated.
+If you change the catalog or the way fragments are cut, step 3 translates again whatever isn't cached
+(about 10 s per fragment).
 
-## Los temas: una red neuronal no supervisada
+## The themes: an unsupervised neural network
 
-Yo no defino los temas. Un mapa autoorganizado (red de Kohonen, `src/red.py`) se entrena solo con
-mis textos y los acomoda en una rejilla donde lo parecido queda junto. Las regiones del mapa son los
-temas: la red elige cuántas hay (la mejor silueta dentro de `TEMAS_RANGO`) y cada una se nombra con
-sus palabras más distintivas. Los autores no entrenan la red: se ubican después en mi mapa
-(`figs/mapa_red.png`), sin su huella; en el mapa, cada autor aparece en la neurona donde caen más de
-sus fragmentos.
+I don't define the themes. A self-organizing map (Kohonen network, `src/red.py`) is trained only on my
+texts and arranges them on a grid where similar texts end up close together. The regions of the map are
+the themes: the network chooses how many there are (the best silhouette within `TEMAS_RANGO`) and each one
+is named after its most distinctive words. The authors don't train the network: they are placed on my map
+afterwards (`figs/mapa_red.png`), with their own signature removed; on the map, each author appears at the
+neuron where most of their fragments land.
 
-## Cómo leer el parecido
+## How to read the similarity
 
-- Va de −1 a 1 y es relativo al grupo de autores: 0 = como el promedio, negativo = más distinto que el promedio.
-- Cada parecido conmigo trae un intervalo del 95% (bootstrap, `data/parecido_contigo_ic.csv`). Si cruza el 0,
-  no se distingue del azar: en `figs/parecido_contigo_por_tema.png` esos salen en gris.
-- En el tiempo (paso 7) los meses se juntan en periodos de al menos `MIN_TEXTOS_PERIODO` textos, porque
-  casi todos mis textos son de 2025–2026. La fecha es la de la entrada en mi documento.
-- El 25% de textos más empatados entre dos temas (`FRACCION_DOBLE`) cuenta en los dos.
+- It ranges from −1 to 1 and is relative to the group of authors: 0 = like the average, negative = more
+  different than the average.
+- Every similarity to me comes with a 95% interval (bootstrap, `data/parecido_contigo_ic.csv`). If it
+  crosses 0, it can't be told apart from chance: in `figs/parecido_contigo_por_tema.png` those are grey.
+- Over time (step 7) months are grouped into periods of at least `MIN_TEXTOS_PERIODO` texts, because almost
+  all my texts are from 2025–2026. The date is that of the entry in my document.
+- The 25% of texts most tied between two themes (`FRACCION_DOBLE`) count in both.
 
-## Dónde cambiar cosas
+## Where to change things
 
-- `src/config.py` — peso de la forma (`PESO_FORMA`), mínimo de textos por tema (`MIN_TEXTOS_TEMA`), rango de temas (`TEMAS_RANGO`), autores sin su huella (`CENTRAR_AUTORES`), empate de temas (`FRACCION_DOBLE`), remuestreos (`BOOTSTRAP`), tipos excluidos, modelos, tamaño y número de fragmentos
-- `src/catalogo.py` — qué autores entran y de qué libros (cada libro puede tener su propio idioma)
+- `src/config.py` — weight of form (`PESO_FORMA`), minimum texts per theme (`MIN_TEXTOS_TEMA`), range of themes (`TEMAS_RANGO`), authors with their signature removed (`CENTRAR_AUTORES`), theme ties (`FRACCION_DOBLE`), resamples (`BOOTSTRAP`), excluded types, models, fragment size and number
+- `src/catalogo.py` — which authors are included and from which books (each book can have its own language)
 
-## Módulos de apoyo
+## Support modules
 
-- `src/limpieza.py` — quitar forma (saltos, acotaciones, nombres de personaje en teatro) y ortografía antigua; detectar idioma
-- `src/rasgos_forma.py` — rasgos de forma (estilometría) que sobreviven a la traducción
-- `src/red.py` — la red neuronal no supervisada (mapa de Kohonen), sus regiones y sus nombres
-- `src/utiles.py` — descargas, fragmentos, modelos con caché, corrección de longitud, estilo de gráficas
+- `src/limpieza.py` — strips form (line breaks, stage directions, character names in plays) and old spelling; detects language
+- `src/rasgos_forma.py` — form features (stylometry) that survive translation
+- `src/red.py` — the unsupervised neural network (Kohonen map), its regions and their names
+- `src/utiles.py` — downloads, fragments, cached models, length correction, plot style
 
-## Salidas
+## Outputs
 
-- `data/textos.parquet` — una fila por texto (tuyos y de autores) con tema y datos extra
-- `data/temas.json`, `data/red.npz` — los temas y la red entrenada
+- `data/textos.parquet` — one row per text (mine and the authors') with theme and extra data
+- `data/temas.json`, `data/red.npz` — the themes and the trained network
 - `data/similitud*.csv`, `data/temas_por_autor.csv`, `data/parecido_contigo_ic.csv`
-- `figs/` — gráficas (`.png`) y versiones interactivas (`.html`: pasa el cursor para ver cada número)
+- `figs/` — plots (`.png`) and interactive versions (`.html`: hover to see each number)
 
-No se suben a git: `data/` (mis textos y la caché), `destinatarios.txt`, `.venv/` y las carpetas `_viejo/`.
+Not committed to git: `data/` (my texts and the cache), `destinatarios.txt`, `.venv/` and the `_viejo/` folders.
