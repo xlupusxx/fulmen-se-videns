@@ -3,6 +3,17 @@
 Analiza tus textos (contenido, forma y momento en que los escribiste) y los compara con
 filósofos, dramaturgos y escritores oscuros.
 
+## Otro proyecto en este repositorio: redes frente al cerebro
+
+En [`redes_objetivos/`](redes_objetivos/) hay un experimento aparte, de NeuroAI: 42 redes de visión
+(CNN, ResNet y ViT) entrenadas con seis objetivos distintos, comparadas entre sí con CKA y sondas
+lineales, y luego con registros de neuronas de la corteza visual de ratón (Allen Neuropixels) y de
+mono (V4/IT). Resultados y figuras en el [reporte](redes_objetivos/REPORTE.md).
+
+*In English:* `redes_objetivos/` holds a separate NeuroAI experiment comparing 42 vision networks
+trained on six objectives with each other and with mouse and macaque visual cortex. See the
+[report](redes_objetivos/REPORTE.md) (in Spanish).
+
 ## Instalación (una vez)
 
 Requiere un Mac con Apple Silicon (el LLM corre con MLX y los embeddings en la GPU `mps`).
