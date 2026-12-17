@@ -12,7 +12,7 @@ Spanish: authors who wrote in other languages are translated first (step 3).
 ## Another project of mine: networks vs. the brain
 
 The NeuroAI experiment that used to live in this repository (`redes_objetivos/`) now has its own
-repo: [xlupusxx/redes-objetivos](https://github.com/xlupusxx/redes-objetivos). There I train 42 vision
+repo: [xlupusxx/neural-comparisons](https://github.com/xlupusxx/neural-comparisons). There I train 42 vision
 networks (CNN, ResNet and ViT) with six different objectives and compare them with each other using CKA,
 and with neurons from mouse and macaque visual cortex. Its full history is in that repo.
 
