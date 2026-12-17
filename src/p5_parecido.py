@@ -48,7 +48,7 @@ def similitud(idx, mostrar, rng=None):
 
 
 def intervalo(idx, mostrar, rng):
-    """Intervalo del 95% de tu parecido con cada autor, por bootstrap."""
+    """Intervalo del 95% de mi parecido con cada autor, por bootstrap."""
     yo, otros = mostrar.index("Lupus"), [a for a in mostrar if a != "Lupus"]
     boot = np.array([np.delete(similitud(idx, mostrar, rng)[0][yo], yo) for _ in range(BOOTSTRAP)])
     return pd.DataFrame({"ic_bajo": np.percentile(boot, 2.5, axis=0),
@@ -64,9 +64,9 @@ for nombre, matriz in [("similitud", M), ("similitud_contenido", Mc), ("similitu
 rng = np.random.default_rng(SEMILLA)
 n_todos = df["fuente"].value_counts()
 ic = intervalo(todos, autores, rng)
-contigo = pd.DataFrame({"contenido": Mc["Lupus"], "forma": Mf["Lupus"], "combinado": M["Lupus"]}) \
+conmigo = pd.DataFrame({"contenido": Mc["Lupus"], "forma": Mf["Lupus"], "combinado": M["Lupus"]}) \
             .drop("Lupus").join(ic).sort_values("combinado", ascending=False)
-print(f"Parecido contigo ({pf:.0%} forma + {pc:.0%} contenido; ic = intervalo del 95%):\n{contigo.round(2).to_string()}")
+print(f"Parecido conmigo ({pf:.0%} forma + {pc:.0%} contenido; ic = intervalo del 95%):\n{conmigo.round(2).to_string()}")
 
 # ---------- parecido entre autores, tema por tema ----------
 def a_largo(S, tema, n):
@@ -102,9 +102,9 @@ ics = pd.concat(ics, ignore_index=True)
 ics[["tema", "autor", "parecido", "ic_bajo", "ic_alto", "claro", "n_tuyos", "n_autor"]].round(3) \
     .to_csv(DATA / "parecido_contigo_ic.csv", index=False)
 
-print("\nQuién se te parece más en cada tema (autores con ≥%d textos en él; * = el intervalo no cruza el 0):"
+print("\nQuién se me parece más en cada tema (autores con ≥%d textos en él; * = el intervalo no cruza el 0):"
       % MIN_TEXTOS_TEMA)
 for tema, g in ics.groupby("tema", sort=False):
     top = g.nlargest(3, "parecido")
-    print(f"  {tema:30s} (tú: {g['n_tuyos'].iloc[0]:3d}) " +
+    print(f"  {tema:30s} (yo: {g['n_tuyos'].iloc[0]:3d}) " +
           ", ".join(f"{r.autor} {r.parecido:+.2f}{'*' if r.claro else ''}" for r in top.itertuples()))

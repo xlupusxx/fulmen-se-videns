@@ -1,15 +1,15 @@
-"""Paso 7 · Tu escritura en el tiempo: cómo cambian tus temas y a qué autores te pareces, periodo por periodo.
+"""Paso 7 · Mi escritura en el tiempo: cómo cambian mis temas y a qué autores me parezco, periodo por periodo.
 
 Los años traen cantidades muy distintas de textos (casi todos son de 2025–2026), así que no se
 compara año contra año: los meses se juntan, en orden, hasta tener al menos MIN_TEXTOS_PERIODO
-textos tuyos fechados; si el último periodo queda corto, se une al anterior.
-Ojo: la fecha es la de creación de la entrada en tu documento. Si pasaste textos viejos al documento
-después de escribirlos, aparecen en el periodo en que los pasaste.
+textos míos fechados; si el último periodo queda corto, se une al anterior.
+Ojo: la fecha es la de creación de la entrada en mi documento. Si pasé textos viejos al documento
+después de escribirlos, aparecen en el periodo en que los pasé.
 
-Temas: proporción de tus textos de cada periodo en cada tema, con intervalo del 95% (Wilson).
+Temas: proporción de mis textos de cada periodo en cada tema, con intervalo del 95% (Wilson).
 Autores: el mismo parecido del paso 5 (PESO_FORMA de forma + el resto de contenido), pero con el
-centro de tus textos de ese periodo. El centro común es el del paso 5 (todos los autores y tú, cada
-uno con el mismo peso). Intervalo del 95% por bootstrap (se remuestrean tus textos del periodo y los
+centro de mis textos de ese periodo. El centro común es el del paso 5 (todos los autores y yo, cada
+uno con el mismo peso). Intervalo del 95% por bootstrap (se remuestrean mis textos del periodo y los
 de cada autor).
 
 Entradas: data/textos.parquet (paso 4), data/contenido.npy (paso 4), data/forma.npy (paso 5)
@@ -55,7 +55,7 @@ periodos = list(dict.fromkeys(etiqueta[m[0]] for m in cortes))
 df["periodo"] = None
 df.loc[fechados.index, "periodo"] = mes.map(etiqueta)
 n_periodo = df["periodo"].value_counts().reindex(periodos)
-print("periodos (textos tuyos):", ", ".join(f"{p}: {n_periodo[p]}" for p in periodos),
+print("periodos (textos míos):", ", ".join(f"{p}: {n_periodo[p]}" for p in periodos),
       f"· sin fecha: {(es_tuyo & df['creado'].isna()).sum()}")
 
 
@@ -89,13 +89,13 @@ for ax, t in zip(axes.flat, principales):
     g = temas_t[temas_t["tema"] == t]
     ax.fill_between(x, g["ic_bajo"], g["ic_alto"], color=AZUL, alpha=0.15, lw=0)
     ax.plot(x, g["proporcion"], color=AZUL, marker="o", ms=3)
-    ax.set_title(f"{t} (tú: {conteo[t].sum()})", fontsize=9.5)
+    ax.set_title(f"{t} (yo: {conteo[t].sum()})", fontsize=9.5)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
 for ax in axes.flat[len(principales):]:
     ax.axis("off")
 for ax in axes[-1]:
     ax.set_xticks(x, [textwrap.fill(p, 9) for p in periodos], fontsize=7)
-fig.suptitle("Qué parte de tus textos cae en cada tema, periodo por periodo · franja = intervalo del 95% "
+fig.suptitle("Qué parte de mis textos cae en cada tema, periodo por periodo · franja = intervalo del 95% "
              f"(periodos de ≥{MIN_TEXTOS_PERIODO} textos)", x=0.01, ha="left", fontsize=11)
 fig.tight_layout(); fig.savefig(FIGS / "7_temas_en_el_tiempo.png")
 
@@ -114,7 +114,7 @@ cc_C, cc_F = centro_comun(C), centro_comun(F)
 
 
 def parecido(idx_p, idx_a):
-    """Parecido combinado entre tu periodo (índices idx_p) y cada autor (lista de índices)."""
+    """Parecido combinado entre mi periodo (índices idx_p) y cada autor (lista de índices)."""
     out = []
     for M, cc, w in ((C, cc_C, pc), (F, cc_F, pf)):
         yo_ = unitarios(M[idx_p].mean(axis=0) - cc)
@@ -148,7 +148,7 @@ for (i, j), v in np.ndenumerate(T.to_numpy()):
 ax.set_xticks(range(len(periodos)), [textwrap.fill(f"{p} ({n_periodo[p]})", 10) for p in periodos], fontsize=7.5)
 ax.set_yticks(range(len(orden)), orden)
 ax.grid(False); ax.tick_params(length=0); [s.set_visible(False) for s in ax.spines.values()]
-ax.set_title("Parecido contigo por periodo · negritas = el intervalo del 95% no cruza el 0; gris = puede ser azar",
+ax.set_title("Parecido conmigo por periodo · negritas = el intervalo del 95% no cruza el 0; gris = puede ser azar",
              fontsize=10)
 COLORES = ["#f47230", "#00b894", "#8e5bd6", "#e0457b", "#f2a600"]
 for a, color in zip(orden[:5], COLORES):
@@ -168,6 +168,6 @@ for t in principales:
 print("\nTus 3 más cercanos en cada periodo (* = el intervalo no cruza el 0):")
 for p, g in aut_t.groupby("periodo", sort=False):
     top = g.nlargest(3, "parecido")
-    print(f"  {p:20s} (tú: {g['n_tuyos'].iloc[0]:3d}) " +
+    print(f"  {p:20s} (yo: {g['n_tuyos'].iloc[0]:3d}) " +
           ", ".join(f"{r.autor} {r.parecido:+.2f}{'*' if r.claro else ''}" for r in top.itertuples()))
 print("figuras: figs/7_temas_en_el_tiempo.png, figs/7_autores_en_el_tiempo.png")

@@ -1,11 +1,11 @@
-"""Paso 3 · Todo en español: fragmentos de autores (catalogo.py) y tus textos en inglés.
+"""Paso 3 · Todo en español: fragmentos de autores (catalogo.py) y mis textos en inglés.
 
 - Descarga las obras (una sola vez), las corta en fragmentos y toma una muestra por autor.
 - Traduce con el LLM local lo que no está en español (lo ya traducido se lee de la caché).
   Cada fuente puede tener su propio idioma (p. ej. el diario de Baudelaire, en francés).
 
 Salidas: data/autores.parquet (autor, categoria, libro, tipo, idioma, traduccion, texto, texto_es)
-         data/corpus_es.parquet (tus textos + texto_es)
+         data/corpus_es.parquet (mis textos + texto_es)
 """
 import numpy as np
 import pandas as pd
@@ -52,12 +52,12 @@ for (autor, lengua), g in aut[aut["idioma"] != "es"].groupby(["autor", "idioma"]
     aut.loc[g.index, "texto_es"] = traducir(g["texto"].tolist(), lengua)
 aut.to_parquet(DATA / "autores.parquet")
 
-# ---------- tus textos ----------
+# ---------- mis textos ----------
 yo = pd.read_parquet(DATA / "corpus.parquet")
 yo["idioma"] = yo["texto"].map(idioma)
 yo["texto_es"] = yo["texto"]
 m = yo["idioma"] == "en"
-print(f"  traduciendo {m.sum()} textos tuyos del inglés")
+print(f"  traduciendo {m.sum()} textos míos del inglés")
 yo.loc[m, "texto_es"] = traducir(yo.loc[m, "texto"].tolist(), "inglés")
 yo.to_parquet(DATA / "corpus_es.parquet")
-print(f"{len(aut)} fragmentos de {aut['autor'].nunique()} autores · {len(yo)} textos tuyos")
+print(f"{len(aut)} fragmentos de {aut['autor'].nunique()} autores · {len(yo)} textos míos")

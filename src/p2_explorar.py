@@ -1,4 +1,4 @@
-"""Paso 2 · Primera mirada: cuándo escribes y qué tan largos son tus textos (sin IA).
+"""Paso 2 · Primera mirada: cuándo escribo y qué tan largos son mis textos (sin IA).
 
 Entrada: data/corpus.parquet
 Salidas: figs/1_dia_hora.png, 2_hora_por_tipo.png, 3_por_mes.png, 4_longitud.png
@@ -16,7 +16,7 @@ fechados = df.dropna(subset=["creado"]).assign(hora=lambda d: d["creado"].dt.hou
                                                dia=lambda d: d["creado"].dt.day_of_week)  # 0 = lunes
 tipos = df["tipo"].value_counts().index.tolist()
 
-# 1. ¿Qué día y a qué hora escribes?
+# 1. ¿Qué día y a qué hora escribo?
 tabla = pd.crosstab(fechados["dia"], fechados["hora"]).reindex(index=range(7), columns=range(24), fill_value=0)
 fig, ax = plt.subplots(figsize=(10, 3.2))
 cmap = rampa(SECUENCIAL[1:]); cmap.set_bad("white")
@@ -39,7 +39,7 @@ for ax, tipo in zip(axes, con_fecha):
 axes[-1].set(xticks=range(24), xlabel="hora del día")
 fig.tight_layout(); fig.savefig(FIGS / "2_hora_por_tipo.png")
 
-# 3. ¿Cómo se reparte tu escritura a lo largo de los años?
+# 3. ¿Cómo se reparte mi escritura a lo largo de los años?
 por_mes = fechados.set_index("creado").resample("MS").size()
 fig, ax = plt.subplots(figsize=(10, 3))
 ax.bar(por_mes.index, por_mes.to_numpy(), width=20, color=AZUL)
