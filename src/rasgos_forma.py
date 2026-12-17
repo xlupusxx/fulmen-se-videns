@@ -2,7 +2,7 @@
 
 Solo rasgos que SOBREVIVEN a la traducción. Mayúsculas, comas, largo de palabra o palabras
 funcionales dependen del traductor, no del autor (con ellos, Pessoa "se parecía" a ti solo
-porque el traductor puso minúscula al inicio de cada verso, como haces tú).
+porque el traductor puso minúscula al inicio de cada verso, como hago yo).
 """
 import re
 import numpy as np
