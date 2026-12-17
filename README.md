@@ -1,4 +1,4 @@
-# xlupusx · mapa de mis escritos
+# fulmen se videns · mapa de mis escritos
 
 Analiza tus textos (contenido, forma y momento en que los escribiste) y los compara con
 filósofos, dramaturgos y escritores oscuros.
