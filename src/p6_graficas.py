@@ -2,13 +2,13 @@
 
 Entradas: data/textos.parquet (paso 4), data/similitud*.csv y data/parecido_contigo_ic.csv (paso 5)
 Salidas:  figs/temas_por_autor.png   tabla autor × tema (conteos; color = proporción del autor)
-          figs/similitud.png         matriz de parecido combinado + parecido contigo por componente
+          figs/similitud.png         matriz de parecido combinado + parecido conmigo por componente
           figs/temas_apilado.png/.html   una barra por tema, segmentada por autor, con sus conteos
           figs/similitud_por_tema.html   tabla de parecido entre autores; menú para elegir el tema
-          figs/parecido_contigo_por_tema.png   tu fila de esas tablas: autor × tema (en gris lo que no
+          figs/parecido_contigo_por_tema.png   mi fila de esas tablas: autor × tema (en gris lo que no
                                                se distingue del azar: su intervalo del 95% cruza el 0)
-          figs/mapa_red.png          el mapa de la red no supervisada del paso 4: tus temas como regiones,
-                                     tus textos como puntos y cada autor en la neurona donde caen más de los suyos
+          figs/mapa_red.png          el mapa de la red no supervisada del paso 4: mis temas como regiones,
+                                     mis textos como puntos y cada autor en la neurona donde caen más de los suyos
           data/temas_por_autor.csv
 """
 import textwrap
@@ -72,7 +72,7 @@ ax2.errorbar(M.loc[otros, "Lupus"], y_comb, fmt="none", ecolor=TINTA, elinewidth
              label="intervalo 95% (combinado)")
 ax2.set_yticks(range(len(otros)), otros); ax2.invert_yaxis(); ax2.axvline(0, color=TINTA2, lw=0.8)
 ax2.legend(frameon=False, loc="lower right"); ax2.grid(axis="y", visible=False)
-ax2.set_title("Parecido contigo, por componente", fontsize=11)
+ax2.set_title("Parecido conmigo, por componente", fontsize=11)
 fig.tight_layout(); fig.savefig(FIGS / "similitud.png")
 
 # ---------- 3. barras apiladas: una por tema, un segmento por autor ----------
@@ -128,12 +128,12 @@ grupos = list(pt.groupby("tema", sort=False))
 def ejes(etiquetas):
     k, borde = list(range(len(etiquetas))), len(etiquetas) - 0.5
     return {"xaxis.tickvals": k, "xaxis.ticktext": etiquetas, "xaxis.range": [-0.5, borde],
-            "yaxis.tickvals": k, "yaxis.ticktext": etiquetas, "yaxis.range": [borde, -0.5]}   # tú arriba
+            "yaxis.tickvals": k, "yaxis.ticktext": etiquetas, "yaxis.range": [borde, -0.5]}   # yo arriba
 
 
 for k, (tema, g) in enumerate(grupos):
     S = g.pivot(index="autor_a", columns="autor_b", values="parecido")
-    quienes = [a for a in autores if a in S.index]                    # tú primero, luego por parecido
+    quienes = [a for a in autores if a in S.index]                    # yo primero, luego por parecido
     S = S.loc[quienes, quienes].mask(np.eye(len(quienes), dtype=bool))   # la diagonal (1.00) no dice nada
     n = g.drop_duplicates("autor_a").set_index("autor_a")["n_a"]
     etiquetas = [f"{a} ({n[a]})" for a in quienes]
@@ -152,7 +152,7 @@ fig.update_layout(template="simple_white", height=800, width=1000,
 fig.update_layout(botones[0]["args"][1], xaxis_tickangle=-45)
 fig.write_html(FIGS / "similitud_por_tema.html")
 
-# tu fila de cada tabla, en una sola: autor × tema
+# mi fila de cada tabla, en una sola: autor × tema
 tuyo = pt[(pt["autor_a"] == "Lupus") & (pt["autor_b"] != "Lupus")]
 T = tuyo.pivot(index="autor_b", columns="tema", values="parecido")
 cols = [c for c in ["Todos los temas"] + temas if c in T.columns]
@@ -170,10 +170,10 @@ for (i, j), v in np.ndenumerate(T.to_numpy()):
                 color="white" if abs(v) > 0.6 else TINTA)
     else:                                                  # el intervalo cruza el 0: puede ser azar
         ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=7, color=GRIS)
-ax.set_xticks(range(len(cols)), [textwrap.fill(f"{c} (tú: {n_tuyo[c]})", 13) for c in cols], fontsize=8)
+ax.set_xticks(range(len(cols)), [textwrap.fill(f"{c} (yo: {n_tuyo[c]})", 13) for c in cols], fontsize=8)
 ax.set_yticks(range(len(T)), T.index)
 ax.grid(False); ax.tick_params(length=0); [s_.set_visible(False) for s_ in ax.spines.values()]
-ax.set_title(f"Parecido contigo, tema por tema · negritas = el intervalo del 95% no cruza el 0; gris = puede ser azar; "
+ax.set_title(f"Parecido conmigo, tema por tema · negritas = el intervalo del 95% no cruza el 0; gris = puede ser azar; "
              f"«·» = menos de {MIN_TEXTOS_TEMA} textos en el tema", fontsize=10)
 fig.tight_layout(); fig.savefig(FIGS / "parecido_contigo_por_tema.png")
 
@@ -198,7 +198,7 @@ for g, tema in enumerate(temas):
     ax.text(j, i, textwrap.fill(tema, 16), ha="center", va="center", fontsize=10, fontweight="bold",
             color=TINTA, zorder=4, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="none", alpha=0.85))
 en_neurona = {}                                    # cada autor: la neurona donde caen más de sus textos
-for a in autores[1:]:                              # (no su centro: sin su huella, su centro es el tuyo)
+for a in autores[1:]:                              # (no su centro: sin su huella, su centro es el mío)
     en_neurona.setdefault(int(df.loc[df["fuente"] == a, "neurona"].mode().iloc[0]), []).append(a)
 for n, quienes in en_neurona.items():
     i, j = rejilla[n]
@@ -206,7 +206,7 @@ for n, quienes in en_neurona.items():
             fontweight="bold", zorder=5, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
 ax.set(xlim=(-0.5, lado - 0.5), ylim=(lado - 0.5, -0.5), aspect="equal")
 ax.axis("off")
-ax.set_title("El mapa de tus escritos · una red de Kohonen aprendió sola a acomodar tus textos (puntos azules: "
+ax.set_title("El mapa de mis escritos · una red de Kohonen aprendió sola a acomodar mis textos (puntos azules: "
              "cuántos caen en cada neurona);\nlas regiones son los temas que encontró, y en naranja, la neurona "
              "donde caen más textos de cada autor", fontsize=11)
 fig.tight_layout(); fig.savefig(FIGS / "mapa_red.png")

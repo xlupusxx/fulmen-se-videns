@@ -1,6 +1,6 @@
-"""Paso 1 · Lee tu documento de escritos y lo convierte en una tabla.
+"""Paso 1 · Lee mi documento de escritos y lo convierte en una tabla.
 
-Entrada: tu RTF (config.DOCUMENTO) -> data/corpus.txt (se regenera si el RTF cambió)
+Entrada: mi RTF (config.DOCUMENTO) -> data/corpus.txt (se regenera si el RTF cambió)
 Salida:  data/corpus.parquet  (id, tipo, creado, destinatario, texto)
 """
 import re

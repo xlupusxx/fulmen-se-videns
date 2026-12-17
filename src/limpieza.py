@@ -45,7 +45,7 @@ _OTRAS = set("il che di non per gli della sono the and of to is le et les des qu
 
 
 def idioma(texto):
-    """'es' o 'en' (para tus textos)."""
+    """'es' o 'en' (para mis textos)."""
     pal = re.findall(r"[a-záéíóúñ']+", texto.lower())
     return "en" if sum(p in _EN for p in pal) > sum(p in _ES for p in pal) else "es"
 

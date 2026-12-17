@@ -6,10 +6,10 @@ del destinatario (paso 1).
 Forma: rasgos de estilo que sobreviven a la traducción (rasgos_forma.py), estandarizados.
 
 Temas: una red neuronal no supervisada (mapa autoorganizado de Kohonen, red.py) se entrena SOLO con
-tus textos y los acomoda en un mapa; los temas son regiones del mapa, la red elige cuántas, y cada
+mis textos y los acomoda en un mapa; los temas son regiones del mapa, la red elige cuántas, y cada
 una se nombra con sus palabras más distintivas. Nadie define los temas de antemano. Los autores no
-entrenan la red (si lo hicieran, aprendería sobre todo a separar autores): se ubican después en tu
-mapa, sin su "huella" si CENTRAR_AUTORES (se les quita su centro y se les pone el tuyo, así su tema
+entrenan la red (si lo hicieran, aprendería sobre todo a separar autores): se ubican después en mi
+mapa, sin su "huella" si CENTRAR_AUTORES (se les quita su centro y se les pone el mío, así su tema
 depende de qué distingue a cada fragmento dentro de su autor y no del género o la época).
 La fracción FRACCION_DOBLE de textos más empatados entre su tema y el siguiente queda marcada como
 "doble": en el paso 5 cuenta en los dos.
@@ -48,18 +48,18 @@ np.save(DATA / "contenido.npy", X)
 
 # ---------- forma ----------
 def texto_forma(r):
-    if r.fuente == "Lupus":                                  # tu texto tal cual (o su versión en
-        return r.texto if r.idioma == "es" else r.texto_es   # español si lo escribiste en inglés)
+    if r.fuente == "Lupus":                                  # mi texto tal cual (o su versión en
+        return r.texto if r.idioma == "es" else r.texto_es   # español si lo escribí en inglés)
     return desenvolver(r.texto_es if r.traduccion == AUTOMATICA else r.texto)
 
 
 R = pd.DataFrame([rasgos(texto_forma(r)) for r in df.itertuples()])
 Z = ((R - R.mean()) / R.std()).clip(-4, 4).fillna(0)
 np.save(DATA / "forma.npy", quitar_longitud(unitarios(Z.to_numpy()), df["palabras"]))
-print("tu forma frente al promedio (z):",
+print("mi forma frente al promedio (z):",
       ", ".join(f"{k} {v:+.1f}" for k, v in Z[lupus].mean().sort_values().items()))
 
-# ---------- la red: entrenada solo con tus textos ----------
+# ---------- la red: entrenada solo con mis textos ----------
 lado = max(4, round((5 * np.sqrt(lupus.sum())) ** 0.5))                 # ~5·√n neuronas
 W, rejilla = entrenar_som(X[lupus], lado, lado, semilla=SEMILLA)
 region, siluetas = regiones(W, X[lupus], *TEMAS_RANGO)
@@ -89,7 +89,7 @@ df["tema"] = np.array(temas)[grupo]
 df["tema_2"] = np.array(temas)[S.argmax(axis=1)]
 df["margen"] = propio - S.max(axis=1)
 df["doble"] = df["margen"] < df["margen"].quantile(FRACCION_DOBLE)
-print(f"margen mediano entre 1er y 2º tema: tuyos {df.loc[lupus, 'margen'].median():.3f}, "
+print(f"margen mediano entre 1er y 2º tema: míos {df.loc[lupus, 'margen'].median():.3f}, "
       f"autores {df.loc[~lupus, 'margen'].median():.3f} · dobles: {df['doble'].mean():.0%}")
 
 df.to_parquet(DATA / "textos.parquet")
